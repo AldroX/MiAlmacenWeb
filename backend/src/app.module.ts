@@ -2,6 +2,9 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { UserModule } from './modules/user/user.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { CategoryModule } from './modules/category/category.module';
+import { APP_GUARD } from '@nestjs/core';
+import { JwAuthGuard } from './common/guards/jwt-auth.guard';
 
 
 @Module({
@@ -12,8 +15,14 @@ import { AuthModule } from './modules/auth/auth.module';
     }),
     UserModule,
     AuthModule,
+    CategoryModule,
   ],
   controllers: [],
-  providers: [],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: JwAuthGuard
+    }
+  ],
 })
 export class AppModule {}
