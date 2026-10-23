@@ -13,9 +13,15 @@ import {
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { ApiBody, ApiConsumes, ApiCreatedResponse } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiCreatedResponse,
+} from '@nestjs/swagger';
 import { User } from './entities/user.entity';
 import { JwAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { Public } from '../../common/decorators/public.decorator';
 
 @Controller('user')
 export class UserController {
@@ -24,14 +30,14 @@ export class UserController {
   @ApiBody({ type: CreateUserDto })
   @ApiConsumes('application/json')
   @Post()
+  @Public()
   create(@Body() createUserDto: CreateUserDto) {
     return this.userService.create(createUserDto);
   }
 
-
   @Get()
-  @ApiCreatedResponse({type: User, isArray:true})
-  @UseGuards(JwAuthGuard)
+  @ApiBearerAuth()
+  @ApiCreatedResponse({ type: User, isArray: true })
   findAll() {
     return this.userService.findAll();
   }
