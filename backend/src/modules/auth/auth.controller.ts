@@ -3,6 +3,7 @@ import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { ApiBody } from '@nestjs/swagger';
+import { Public } from '../../common/decorators/public.decorator';
 
 @Controller('auth')
 export class AuthController {
@@ -10,15 +11,11 @@ export class AuthController {
   
   @ApiBody({type:LoginDto})
   @Post('login')
+  @Public()
   async Login(
     @Body() loginDto: LoginDto
   ) {
-   const userToken = await this.authService.validateUser(loginDto)
-
-    if(!userToken)
-      throw new HttpException('User not found', HttpStatus.NOT_FOUND);
-
-    return userToken
+    return this.authService.singIn(loginDto);
   }
 
 }

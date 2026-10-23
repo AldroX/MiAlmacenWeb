@@ -1,34 +1,57 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { UserService } from '../user/user.service';
 import { RegisterDto } from './dto/register.dto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from './dto/login.dto';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly prismaService: PrismaService,
-    private jwtService: JwtService
+    private jwtService: JwtService,
   ) {}
-  
 
-  async validateUser(user:LoginDto){
-     const foundUser = await this.prismaService.user.findUnique({
+  async singIn(user: LoginDto) {
+    this.logger.log('Login attempt received');
+
+    const foundUser = await this.prismaService.user.findUnique({
       where: {
-        email: user.email
-      }
-     })
+        email: user.email,
+      },
+    });
 
-     if(!foundUser) return null;
+    if (!foundUser) {
+      this.logger.warn('Login rejected: user not found');
+      throw new UnauthorizedException('Credenciales inválidas');
+    }
 
-     if(foundUser.password === user.password){
-      return this.jwtService.sign({
-        id:foundUser.id,
-        email: foundUser.email,
-        role: foundUser.role
-      });
-     }
+    this.logger.log('Login user lookup succeeded');
+
+    const isPasswordValid = await bcrypt.compare(
+      user.password,
+      foundUser.password,
+    );
+
+    if (!isPasswordValid) {
+      this.logger.warn('Login rejected: password mismatch');
+      throw new UnauthorizedException('Credenciales inválidas');
+    }
+
+    this.logger.log('Login password verification succeeded');
+
+    const payload = {
+      id: foundUser.id,
+      username: foundUser.email,
+      role: foundUser.role,
+    };
+    const access_token = await this.jwtService.signAsync(payload);
+
+    this.logger.log('Login succeeded: access token issued');
+    return { access_token };
   }
 
   async register(registerDto: RegisterDto) {
@@ -46,4 +69,3 @@ export class AuthService {
     return { message: 'User registered successfully' };
   }
 }
- 
