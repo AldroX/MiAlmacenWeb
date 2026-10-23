@@ -12,7 +12,8 @@ import { Request } from 'express';
 import { CategoryService } from './category.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiCreatedResponse } from '@nestjs/swagger';
+import { Category } from './entities/category.entity';
 
 interface AuthenticatedRequest extends Request {
   user: {
@@ -33,7 +34,9 @@ export class CategoryController {
     return this.categoryService.create(createCategoryDto, request.user.userId);
   }
 
+
   @Get()
+  @ApiCreatedResponse({ type: Category, isArray: true })
   findAll() {
     return this.categoryService.findAll();
   }
