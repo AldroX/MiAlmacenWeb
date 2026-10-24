@@ -5,6 +5,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { CategoryModule } from './modules/category/category.module';
 import { APP_GUARD } from '@nestjs/core';
 import { JwAuthGuard } from './common/guards/jwt-auth.guard';
+import { UnitModule } from './modules/unit/unit.module';
 
 
 @Module({
@@ -16,6 +17,7 @@ import { JwAuthGuard } from './common/guards/jwt-auth.guard';
     UserModule,
     AuthModule,
     CategoryModule,
+    UnitModule,
   ],
   controllers: [],
   providers: [
