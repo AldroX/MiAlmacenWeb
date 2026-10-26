@@ -6,6 +6,7 @@ import { CategoryModule } from './modules/category/category.module';
 import { APP_GUARD } from '@nestjs/core';
 import { JwAuthGuard } from './common/guards/jwt-auth.guard';
 import { UnitModule } from './modules/unit/unit.module';
+import { ProductsModule } from './modules/products/products.module';
 
 
 @Module({
@@ -18,6 +19,7 @@ import { UnitModule } from './modules/unit/unit.module';
     AuthModule,
     CategoryModule,
     UnitModule,
+    ProductsModule,
   ],
   controllers: [],
   providers: [
