@@ -9,8 +9,10 @@ import { FooterComponent } from './components/footer/footer.component';
   standalone: true,
   imports: [RouterOutlet, SidebarComponent, NavbarComponent, FooterComponent],
   template: `
-    <div class="min-h-screen flex flex-col bg-background text-foreground">
+    <div class="flex h-screen flex-col overflow-hidden bg-background text-foreground">
       <app-navbar />
+
+      <div class="h-16 shrink-0" aria-hidden="true"></div>
 
       <div class="flex min-h-0 flex-1 overflow-hidden">
         <app-sidebar />

@@ -26,6 +26,7 @@ const MENU_ITEMS = [
             <a
               [routerLink]="item.link"
               routerLinkActive
+              ariaCurrentWhenActive="page"
               [attr.aria-label]="item.label"
               class="group flex items-center justify-center gap-0 rounded-xl px-2 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#0F4C5C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F4C5C]/40 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-[#58C4E0] sm:justify-start sm:gap-3 sm:px-3 [&.router-link-active]:bg-[#EAF3F4] [&.router-link-active]:text-[#0F4C5C] dark:[&.router-link-active]:bg-[#123944] dark:[&.router-link-active]:text-[#58C4E0]"
             >
