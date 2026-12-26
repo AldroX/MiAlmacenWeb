@@ -1,10 +1,11 @@
-import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { UserService } from '../user/user.service';
 import { RegisterDto } from './dto/register.dto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from './dto/login.dto';
 import * as bcrypt from 'bcrypt';
+import * as crypto from 'crypto';
 
 @Injectable()
 export class AuthService {
@@ -13,6 +14,7 @@ export class AuthService {
   constructor(
     private readonly prismaService: PrismaService,
     private jwtService: JwtService,
+    private userService: UserService,
   ) {}
 
   async singIn(user: LoginDto) {
@@ -63,9 +65,75 @@ export class AuthService {
     if (user) {
       throw new Error('User already exists');
     }
+
+    const hashedPassword = await bcrypt.hash(registerDto.password, 12);
+
     await this.prismaService.user.create({
-      data: registerDto,
+      data: {
+        ...registerDto,
+        password: hashedPassword,
+      },
     });
     return { message: 'User registered successfully' };
+  }
+
+  async forgotPassword(email: string) {
+    const user = await this.prismaService.user.findUnique({
+      where: { email },
+    });
+
+    // Always return success to prevent email enumeration
+    if (!user) {
+      return { message: 'Si el correo existe, recibirás instrucciones para restablecer tu contraseña' };
+    }
+
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+    await this.prismaService.user.update({
+      where: { id: user.id },
+      data: {
+        resetPasswordToken: resetToken,
+        resetPasswordExpires,
+      },
+    });
+
+    this.logger.log(`Password reset token generated for user ${user.id}`);
+
+    // In production, send this token via email. For now, return it.
+    return {
+      message: 'Si el correo existe, recibirás instrucciones para restablecer tu contraseña',
+      resetToken, // Remove in production, send via email instead
+    };
+  }
+
+  async resetPassword(token: string, password: string) {
+    const user = await this.prismaService.user.findFirst({
+      where: {
+        resetPasswordToken: token,
+        resetPasswordExpires: {
+          gt: new Date(),
+        },
+      },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('Token inválido o expirado');
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    await this.prismaService.user.update({
+      where: { id: user.id },
+      data: {
+        password: hashedPassword,
+        resetPasswordToken: null,
+        resetPasswordExpires: null,
+      },
+    });
+
+    this.logger.log(`Password reset completed for user ${user.id}`);
+
+    return { message: 'Contraseña restablecida exitosamente' };
   }
 }
