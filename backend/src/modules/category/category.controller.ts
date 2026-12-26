@@ -12,7 +12,7 @@ import { Request } from 'express';
 import { CategoryService } from './category.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
-import { ApiBearerAuth, ApiCreatedResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
 import { Category } from './entities/category.entity';
 
 interface AuthenticatedRequest extends Request {
@@ -23,6 +23,7 @@ interface AuthenticatedRequest extends Request {
 
 @Controller('category')
 @ApiBearerAuth()
+@ApiTags('categories')
 export class CategoryController {
   constructor(private readonly categoryService: CategoryService) {}
 
