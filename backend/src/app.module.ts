@@ -7,6 +7,11 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwAuthGuard } from './common/guards/jwt-auth.guard';
 import { UnitModule } from './modules/unit/unit.module';
 import { ProductsModule } from './modules/products/products.module';
+import { VariantModule } from './modules/variant/variant.module';
+import { PrismaModule } from './prisma/prisma.module';
+import { StockModule } from './modules/stock/stock.module';
+import { StockMovementModule } from './modules/stock-movement/stock-movement.module';
+
 
 
 @Module({
@@ -20,13 +25,17 @@ import { ProductsModule } from './modules/products/products.module';
     CategoryModule,
     UnitModule,
     ProductsModule,
+    VariantModule,
+    PrismaModule,
+    StockModule,
+    StockMovementModule
   ],
   controllers: [],
   providers: [
     {
       provide: APP_GUARD,
       useClass: JwAuthGuard
-    }
+    },
   ],
 })
 export class AppModule {}
