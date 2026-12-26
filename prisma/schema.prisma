@@ -5,7 +5,7 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  output   = "../backend/src/generated/prisma"
 }
 
 datasource db {
@@ -27,8 +27,10 @@ model User {
   name               String
   email              String          @unique
   password           String
-  isActive           Boolean         @default(true)
+  isActive            Boolean         @default(true)
   role               Role            @default(USER)
+  resetPasswordToken String?         @unique
+  resetPasswordExpires DateTime?
   categories         Category[]
   products           Product[]
   stockMovements     StockMovement[]
@@ -41,6 +43,7 @@ model Category {
   name        String
   description String?
   userId      String
+  isActive    Boolean   @default(true)
   user        User      @relation(fields: [userId], references: [id], onDelete: Restrict)
   products    Product[]
   createdAt   DateTime  @default(now())
@@ -55,7 +58,9 @@ model Product {
   name        String
   description String?
   price       Decimal   @db.Decimal(12, 2)
+  currency    String   @default("USD")
   categoryId  String
+  isActive    Boolean   @default(true)
   category    Category  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   userId      String
   user        User      @relation(fields: [userId], references: [id], onDelete: Restrict)
@@ -73,6 +78,7 @@ model Variant {
   sku              String    @unique 
   presentationName String?
   quantity         Decimal   @db.Decimal(10, 3)
+  isActive Boolean @default(true)
   productId        String
   product          Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
   unitId           String?
@@ -113,6 +119,7 @@ model StockMovement {
   type      MovementType
   quantity  Int
   note      String?
+  isActive    Boolean   @default(true)
   createdAt DateTime     @default(now())
 
   @@index([stockId, createdAt])
